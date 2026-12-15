@@ -1183,10 +1183,10 @@
     "@parcel/watcher-win32-ia32" "2.5.0"
     "@parcel/watcher-win32-x64" "2.5.0"
 
-"@puppeteer/browsers@3.3.2":
-  version "3.3.2"
-  resolved "https://registry.yarnpkg.com/@puppeteer/browsers/-/browsers-3.3.2.tgz#cf84735d662deca82c2921f3ee4339cf7c7e5802"
-  integrity sha512-1rWoNCQQycUgZX0Wtn3yQBO58zxFaQa6DXMXLHZC4lNPpS5SJ1FDEzdl5iNf6d4TXERXdAl9j7aw1h8it8VqFA==
+"@puppeteer/browsers@3.3.3":
+  version "3.3.3"
+  resolved "https://registry.yarnpkg.com/@puppeteer/browsers/-/browsers-3.3.3.tgz#cc51ec41733b2722991ac97926ab6262c81c10c2"
+  integrity sha512-Spnk3z9f0kdpv2MDtrYKLBgfiOHZS8VpoSPUMRtvNSByTR6cwZqNoQkHebwKTfFiKhzYrFJs4TvEnegFjGAf2g==
   dependencies:
     modern-tar "^0.8.7"
     yargs "^18.0.0"
@@ -3287,10 +3287,10 @@ detective@^5.2.0:
     defined "^1.0.0"
     minimist "^1.1.1"
 
-devtools-protocol@0.0.1734725:
-  version "0.0.1734725"
-  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1734725.tgz#0b6cdfe7e5eae1772d1f9e68336ba5aeff811c21"
-  integrity sha512-MR4wa1X950I/Xah+jSm5WyquFKm/7vWX1tzTCxqDlu2Oxb7sGHkZ3kMk/xKpCbJt1iwSvKTxwV6PSnJNw73Xqg==
+devtools-protocol@0.0.1756183:
+  version "0.0.1756183"
+  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1756183.tgz#4074ded20d85124cf3c90f154360d9399e1a5991"
+  integrity sha512-ZRO5szxXXxeeNmZUfcbfsOan1hXrnluXbFxyYUDUeXrEGn1uUEgMueLfqzOPgWHHiMj0/j67OufnzNY366ccpQ==
 
 di@^0.0.1:
   version "0.0.1"
@@ -4270,8 +4270,8 @@ gulp-connect@^5.7.0:
   dependencies:
     docco "^0.9.2"
     gulp-util "^3.0.8"
-    marked "^18.4.1"
-    through2 "^5.0.13"
+    marked "^18.4.2"
+    through2 "^5.0.14"
     underscore "^1.13.8"
     vinyl-fs "^4.0.2"
 
@@ -5429,10 +5429,10 @@ map-visit@^1.0.0:
   dependencies:
     object-visit "^1.0.0"
 
-marked@^18.4.1:
-  version "18.4.1"
-  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.1.tgz#6995c1640ccf109ace4100492d8224187d9f14ea"
-  integrity sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==
+marked@^18.4.2:
+  version "18.4.2"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.2.tgz#ba1522a70188a1dd59123e43b336da492ffbc64b"
+  integrity sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==
 
 "marked@~ 4.0.3":
   version "4.0.3"
@@ -6193,28 +6193,28 @@ punycode@^2.1.0:
   resolved "https://registry.yarnpkg.com/punycode/-/punycode-2.1.1.tgz#b58b010ac40c22c5657616c8d2c2c02c7bf479ec"
   integrity sha512-XRsRjdf+j5ml+y/6GKHPZbrF/8p2Yga0JPtdqTIY2Xe5ohJPD9saDJJLPvp9+NSBprVvevdXZybnj2cv8OEd0A==
 
-puppeteer-core@26.1.0:
-  version "26.1.0"
-  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.1.0.tgz#deead4671cb1d773d377192d9312e411e53a7ecb"
-  integrity sha512-zDIIi8ja5hGSg4uujrrUELLe2neNDSwRIdmzRCjVMGyUJyf72cpMxYvVZUW8PG1mjQSaflcBM++4aZe4ZRIOrA==
+puppeteer-core@26.2.0:
+  version "26.2.0"
+  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.2.0.tgz#1c7b87b6c32930975ae79bde4fb42128e6c8dd03"
+  integrity sha512-MZeTcd4GyhaKvARtB5evhyVeqnHiGa8Y5X5T98DBJvAA6T2iVr+vDkt5j0PdUi/5m9WZYTspmKbvSkp4jH9d9Q==
   dependencies:
-    "@puppeteer/browsers" "3.3.2"
+    "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
-    devtools-protocol "0.0.1734725"
+    devtools-protocol "0.0.1756183"
     typed-query-selector "^2.12.4"
     webdriver-bidi-protocol "1.0.2"
     ws "^8.23.1"
 
-puppeteer@^26.1.0:
-  version "26.1.0"
-  resolved "https://registry.yarnpkg.com/puppeteer/-/puppeteer-26.1.0.tgz#baceff958d29267505a4c8a715e67752f6e20224"
-  integrity sha512-Jrw9dAKNSF59GE8uLPeb1ep6YVnXQSGVtoLcETh4EzZgr/s0fwA1PAUov3rwlQqmN1fGOticlpU8lNJCJxeP+A==
+puppeteer@^26.2.0:
+  version "26.2.0"
+  resolved "https://registry.yarnpkg.com/puppeteer/-/puppeteer-26.2.0.tgz#33658dca612bb5930a411f61b722535ae28ddfb6"
+  integrity sha512-s5cAuGAVdCHwvEEnBnK4mlqLB+PJ1YJrNbjZt9Krq9fQTF8/jYy4VPpOH/pCxjm8OFnl3zcLQxwF/SmeoGEHjw==
   dependencies:
-    "@puppeteer/browsers" "3.3.2"
+    "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
-    devtools-protocol "0.0.1734725"
+    devtools-protocol "0.0.1756183"
     lilconfig "^3.1.5"
-    puppeteer-core "26.1.0"
+    puppeteer-core "26.2.0"
     typed-query-selector "^2.12.4"
 
 qified@^0.10.1:
@@ -7296,10 +7296,10 @@ through2@^4.0.2:
   dependencies:
     readable-stream "3"
 
-through2@^5.0.13:
-  version "5.0.13"
-  resolved "https://registry.yarnpkg.com/through2/-/through2-5.0.13.tgz#e6c2dd69e8cbc1eea263afeee06551dbff1f883c"
-  integrity sha512-3dPKwpiorpPWWFQ5GqGqS3b/FLApehO3bBFxDlIElVncxivV5MnzQ6xvHp2DwV7J492IS1q2QBnZq6lHNrribg==
+through2@^5.0.14:
+  version "5.0.14"
+  resolved "https://registry.yarnpkg.com/through2/-/through2-5.0.14.tgz#6c0f189876be43aa70eb3c3aef7849236a712d6e"
+  integrity sha512-Uakfigz+P1b+VoOaA79g6EFnhZD+gCNNR3mmBdRLFT4mxJZdUY3IEdgLZp0nj4cd9+N20lxeTxSqw0ScXNkMMQ==
   dependencies:
     readable-stream "^4.7.0"
 
