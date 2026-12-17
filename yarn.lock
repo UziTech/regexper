@@ -6211,10 +6211,10 @@ punycode@^2.1.0:
   resolved "https://registry.yarnpkg.com/punycode/-/punycode-2.1.1.tgz#b58b010ac40c22c5657616c8d2c2c02c7bf479ec"
   integrity sha512-XRsRjdf+j5ml+y/6GKHPZbrF/8p2Yga0JPtdqTIY2Xe5ohJPD9saDJJLPvp9+NSBprVvevdXZybnj2cv8OEd0A==
 
-puppeteer-core@26.2.0:
-  version "26.2.0"
-  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.2.0.tgz#1c7b87b6c32930975ae79bde4fb42128e6c8dd03"
-  integrity sha512-MZeTcd4GyhaKvARtB5evhyVeqnHiGa8Y5X5T98DBJvAA6T2iVr+vDkt5j0PdUi/5m9WZYTspmKbvSkp4jH9d9Q==
+puppeteer-core@26.3.0:
+  version "26.3.0"
+  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.3.0.tgz#bd07187dc1e1cfb7faf158247fc3c4e09ae5c880"
+  integrity sha512-FUwJEAhsIpKZQ6OMI6TkoxLUqbBaxIb7wHgiZ4hmL5efv6IQY56NiIf7m3YWRvdoVn0KeTWXEGJQEnEreSo/ig==
   dependencies:
     "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
@@ -6223,16 +6223,16 @@ puppeteer-core@26.2.0:
     webdriver-bidi-protocol "1.0.2"
     ws "^8.23.1"
 
-puppeteer@^26.2.0:
-  version "26.2.0"
-  resolved "https://registry.yarnpkg.com/puppeteer/-/puppeteer-26.2.0.tgz#33658dca612bb5930a411f61b722535ae28ddfb6"
-  integrity sha512-s5cAuGAVdCHwvEEnBnK4mlqLB+PJ1YJrNbjZt9Krq9fQTF8/jYy4VPpOH/pCxjm8OFnl3zcLQxwF/SmeoGEHjw==
+puppeteer@^26.3.0:
+  version "26.3.0"
+  resolved "https://registry.yarnpkg.com/puppeteer/-/puppeteer-26.3.0.tgz#ab1a5a7c83b7ded685286aa7d5d0e2efb9831b8f"
+  integrity sha512-iWNC3uTws+gbfsUpPvS2CYWCamdHxCDvGZwZPMLpHzF7a4EgfiY9wYJPmvCQ/pVv3tUw9lTuiHHWSd3vQvMVMw==
   dependencies:
     "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
     devtools-protocol "0.0.1756183"
     lilconfig "^3.1.5"
-    puppeteer-core "26.2.0"
+    puppeteer-core "26.3.0"
     typed-query-selector "^2.12.4"
 
 qified@^0.10.1:
