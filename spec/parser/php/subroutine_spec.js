@@ -1,5 +1,5 @@
 import php from '../../../src/js/parser/php/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 import Snap from 'snapsvg-cjs';
 
 describe('parser/php/subroutine.js', function() {
@@ -21,17 +21,13 @@ describe('parser/php/subroutine.js', function() {
       '\\g<foo>': { label: 'Subroutine (group = \'foo\')' },
       '\\g\'foo\'': { label: 'Subroutine (group = \'foo\')' },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__subroutine();
-    },
+    str => parseAs(php, str, 'subroutine'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new php.Parser('(?R)');
-      this.node = parser.__consume__subroutine();
+      this.node = parseAs(php, '(?R)', 'subroutine');
       this.node.state = {};
 
       this.svg = Snap(document.createElement('svg'));

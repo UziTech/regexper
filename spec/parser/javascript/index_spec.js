@@ -1,5 +1,6 @@
 import Parser from '../../../src/js/parser/index.js';
 import regexpParser from '../../../src/js/parser/javascript/grammar.peg';
+import { types } from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
 
 describe('parser/javascript/index.js', function() {
@@ -40,7 +41,7 @@ describe('parser/javascript/index.js', function() {
   describe('#parse', function() {
 
     beforeEach(function() {
-      spyOn(regexpParser, 'parse');
+      spyOn(regexpParser, 'parse').and.returnValue(jasmine.createSpyObj('parsed', ['setup']));
     });
 
     it('adds the "loading" class', async function() {
@@ -52,13 +53,14 @@ describe('parser/javascript/index.js', function() {
     it('parses the expression', async function() {
       await this.parser.parse('example expression');
 
-      expect(regexpParser.parse).toHaveBeenCalledWith('example expression');
+      expect(regexpParser.parse).toHaveBeenCalledWith('example expression', { types });
+      expect(this.parser.parsed.setup).toHaveBeenCalledWith(this.parser.state);
     });
 
     it('replaces newlines with "\\n"', async function() {
       await this.parser.parse('multiline\nexpression');
 
-      expect(regexpParser.parse).toHaveBeenCalledWith('multiline\\nexpression');
+      expect(regexpParser.parse).toHaveBeenCalledWith('multiline\\nexpression', { types });
     });
 
     it('resolves the returned promise with the parser instance', async function() {

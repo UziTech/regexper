@@ -1,50 +1,42 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import Node from '../../../src/js/parser/node.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/subexp.js', function() {
-
-  beforeEach(function() {
-    Node.state = { groupCounter: 1 };
-  });
 
   testEach(
     'Subexp',
     {
       '(test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?<name>test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?=test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?!test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?<=test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?<!test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '(?:test)': {
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
-        proxy: jasmine.objectContaining({ textValue: 'test' }),
+        regexp: jasmine.objectContaining({ text: 'test' }),
+        proxy: jasmine.objectContaining({ text: 'test' }),
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__subexp();
-    },
+    str => parseAs(javascript, str, 'subexp'),
   );
 
-  describe('_anchor property', function() {
+  describe('#getAnchor', function() {
 
     it('applies the local transform matrix to the anchor from the regexp', function() {
-      const node = new javascript.Parser('(test)').__consume__subexp();
+      const node = parseAs(javascript, '(test)', 'subexp');
 
       node.regexp = {
         getBBox() {
@@ -60,7 +52,7 @@ describe('parser/javascript/subexp.js', function() {
         localMatrix: Snap.matrix().translate(3, 8),
       });
 
-      expect(node._anchor).toEqual({
+      expect(node.getAnchor()).toEqual({
         ax: 13,
         ax2: 18,
         ay: 28,
@@ -74,7 +66,7 @@ describe('parser/javascript/subexp.js', function() {
     beforeEach(function() {
       this.renderDeferred = this.testablePromise();
 
-      this.node = new javascript.Parser('(test)').__consume__subexp();
+      this.node = parseAs(javascript, '(test)', 'subexp');
       this.node.regexp = jasmine.createSpyObj('regexp', ['render']);
       this.node.container = jasmine.createSpyObj('container', ['addClass', 'group']);
       spyOn(this.node, 'label').and.returnValue('example label');
@@ -133,7 +125,7 @@ describe('parser/javascript/subexp.js', function() {
     for (const str in tests) {
       const data = tests[str];
       it(`generates the correct label for "${str}"`, function() {
-        const node = new javascript.Parser(str).__consume__subexp();
+        const node = parseAs(javascript, str, 'subexp');
         expect(node.label()).toEqual(data.label);
         expect(node.state.groupCounter).toEqual(data.groupCounter);
       });

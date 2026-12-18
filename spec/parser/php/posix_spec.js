@@ -1,6 +1,6 @@
 import php from '../../../src/js/parser/php/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/posix.js', function() {
 
@@ -104,17 +104,13 @@ describe('parser/php/posix.js', function() {
         label: 'not hexadecimal digit',
       },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__posix();
-    },
+    str => parseAs(php, str, 'posix'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new php.Parser('[:alpha:]');
-      this.node = parser.__consume__posix();
+      this.node = parseAs(php, '[:alpha:]', 'posix');
       this.node.state = {};
 
       this.svg = Snap(document.createElement('svg'));

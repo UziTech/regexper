@@ -6,7 +6,6 @@
   "rangeStrategy": "bump",
   "includeForks": true,
   "ignoreDeps": [
-    "canopy",
     "eve"
   ]
 }

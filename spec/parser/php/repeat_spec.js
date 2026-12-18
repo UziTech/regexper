@@ -1,5 +1,5 @@
 import php from '../../../src/js/parser/php/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/repeat.js', function() {
 
@@ -55,10 +55,7 @@ describe('parser/php/repeat.js', function() {
         hasLoop: false,
       },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__repeat();
-    },
+    str => parseAs(php, str, 'repeat'),
   );
 
 });

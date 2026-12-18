@@ -1,5 +1,5 @@
 import javascriptES5 from '../../../src/js/parser/javascriptES5/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascriptES5/subexp.js', function() {
 
@@ -10,10 +10,7 @@ describe('parser/javascriptES5/subexp.js', function() {
       '(?<=test)': null,
       '(?<!test)': null,
     },
-    str => {
-      const parser = new javascriptES5.Parser(str);
-      return parser.__consume__subexp();
-    },
+    str => parseAs(javascriptES5, str, 'subexp'),
   );
 
 });

@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import util from '../../../src/js/util.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/charset_range.js', function() {
 
@@ -8,32 +8,32 @@ describe('parser/javascript/charset_range.js', function() {
     'CharsetRange',
     {
       'a-z': {
-        first: jasmine.objectContaining({ textValue: 'a' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: 'a' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\b-z': {
-        first: jasmine.objectContaining({ textValue: '\\b' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\b' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\f-z': {
-        first: jasmine.objectContaining({ textValue: '\\f' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\f' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\n-z': {
-        first: jasmine.objectContaining({ textValue: '\\n' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\n' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\r-z': {
-        first: jasmine.objectContaining({ textValue: '\\r' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\r' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\t-z': {
-        first: jasmine.objectContaining({ textValue: '\\t' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\t' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\v-z': {
-        first: jasmine.objectContaining({ textValue: '\\v' }),
-        last: jasmine.objectContaining({ textValue: 'z' }),
+        first: jasmine.objectContaining({ text: '\\v' }),
+        last: jasmine.objectContaining({ text: 'z' }),
       },
       '\\d-a': null,
       '\\D-a': null,
@@ -42,24 +42,19 @@ describe('parser/javascript/charset_range.js', function() {
       '\\w-a': null,
       '\\W-a': null,
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__charset_range();
-    },
+    str => parseAs(javascript, str, 'charset_range'),
   );
 
   it('throws an exception when the range is out of order', function() {
-    const parser = new javascript.Parser('z-a');
     expect(() => {
-      parser.__consume__charset_range();
+      parseAs(javascript, 'z-a', 'charset_range');
     }).toThrow('Range out of order in character class: z-a');
   });
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new javascript.Parser('a-z');
-      this.node = parser.__consume__charset_range();
+      this.node = parseAs(javascript, 'a-z', 'charset_range');
 
       this.node.container = jasmine.createSpyObj('cotnainer', ['addClass', 'text', 'group']);
       this.node.container.text.and.returnValue('hyphen');

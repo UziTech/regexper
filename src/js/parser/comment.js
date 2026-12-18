@@ -1,13 +1,15 @@
 // Comment nodes are used for comments.
 
-export default {
+import { createParserType } from './node.js';
+
+export const CommentType = createParserType({
   type: 'comment',
 
-  _render() {
-    return this.renderLabel(`Comment: ${this.comment}`);
+  render() {
+    return this.renderLabel(`Comment: ${this.commentLabel}`);
   },
 
   setup() {
-    this.comment = this.properties.comment.textValue;
+    this.commentLabel = this.comment.text;
   },
-};
+});

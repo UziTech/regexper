@@ -2,7 +2,9 @@
 // rendered directly; it just indicates that the [Repeat](./repeat.html) node
 // loops zero or one times.
 
-export default {
+import { createParserType } from './node.js';
+
+export const RepeatOptionalType = createParserType({
   minimum: 0,
   maximum: 1,
-};
+});

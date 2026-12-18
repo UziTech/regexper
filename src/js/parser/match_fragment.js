@@ -3,34 +3,31 @@
 // rendering is proxied to the content node.
 
 import Snap from 'snapsvg-cjs';
+import { createParserType } from './node.js';
 
-export default {
+export const MatchFragmentType = createParserType({
   type: 'match-fragment',
 
-  definedProperties: {
-    // Default anchor is overridden to apply an transforms from the fragment
-    // to its content's anchor. Essentially, the fragment inherits the anchor
-    // of its content.
-    _anchor: {
-      get: function() {
-        const anchor = this.content.getBBox();
-        const matrix = this.transform().localMatrix;
+  // Default anchor is overridden to apply any transforms from the fragment
+  // to its content's anchor. Essentially, the fragment inherits the anchor
+  // of its content.
+  getAnchor() {
+    const anchor = this.content.getBBox();
+    const matrix = this.transform().localMatrix;
 
-        return {
-          ax: matrix.x(anchor.ax, anchor.ay),
-          ax2: matrix.x(anchor.ax2, anchor.ay),
-          ay: matrix.y(anchor.ax, anchor.ay),
-        };
-      },
-    },
+    return {
+      ax: matrix.x(anchor.ax, anchor.ay),
+      ax2: matrix.x(anchor.ax2, anchor.ay),
+      ay: matrix.y(anchor.ax, anchor.ay),
+    };
   },
 
   // Renders the fragment into the currently set container.
-  async _render() {
+  async render() {
     await this.content.render(this.container.group());
 
     // Contents must be transformed based on the repeat that is applied.
-    this.content.transform(this.repeat.contentPosition);
+    this.content.transform(this.repeat.getContentPosition());
 
     const box = this.content.getBBox();
 
@@ -49,8 +46,8 @@ export default {
   // Renders label for the loop path indicating how many times the content may
   // be matched.
   loopLabel() {
-    const labelStr = this.repeat.label;
-    const tooltipStr = this.repeat.tooltip;
+    const labelStr = this.repeat.getLabel();
+    const tooltipStr = this.repeat.getTooltip();
 
     if (labelStr) {
       const label = this.container.text(0, 0, [labelStr])
@@ -71,10 +68,11 @@ export default {
   },
 
   setup() {
-    // Then content of the fragment.
-    this.content = this.properties.content;
-    // The repetition rule for the fragment.
-    this.repeat = this.properties.repeat;
+    this.content.setup(this.state);
+
+    if (this.repeat.type === 'repeat') {
+      this.repeat.setup(this.state);
+    }
 
     if (!this.repeat.hasLoop && !this.repeat.hasSkip) {
       // For fragments without a skip or loop, rendering is proxied to the
@@ -87,4 +85,4 @@ export default {
       this.canMerge = false;
     }
   },
-};
+});

@@ -1,12 +1,14 @@
 // Literal nodes are for plain strings in the regular expression. They are
 // rendered as labels with the value of the literal quoted.
 
-export default {
+import { createParserType } from './node.js';
+
+export const LiteralType = createParserType({
   type: 'literal',
 
   // Renders the literal into the currently set container.
-  async _render() {
-    const label = await this.renderLabel(['\u201c', this.literal, '\u201d']);
+  async render() {
+    const label = await this.renderLabel(['\u201c', this.literalLabel, '\u201d']);
 
     const spans = label.selectAll('tspan');
 
@@ -27,14 +29,14 @@ export default {
   // during parsing, and must be post-processed into multi-character literals
   // for rendering. This processing is done in [Match](./match.html).
   merge(other) {
-    this.literal += other.literal;
+    this.literalLabel += other.literalLabel;
   },
 
   setup() {
     // Value of the literal.
-    this.literal = this.properties.literal.textValue;
+    this.literalLabel = this.literal.text;
     // Ordinal value of the literal for use in
     // [CharsetRange](./charset_range.html).
-    this.ordinal = this.literal.charCodeAt(0);
+    this.ordinal = this.literalLabel.charCodeAt(0);
   },
-};
+});

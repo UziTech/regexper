@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/escape.js', function() {
 
@@ -35,17 +35,13 @@ describe('parser/javascript/escape.js', function() {
       '\\xab': { label: '0xAB', ordinal: 0xab },
       '\\uabcd': { label: 'U+ABCD', ordinal: 0xabcd },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__terminal();
-    },
+    str => parseAs(javascript, str, 'terminal'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new javascript.Parser('\\b');
-      this.node = parser.__consume__terminal();
+      this.node = parseAs(javascript, '\\b', 'terminal');
       this.node.state = {};
 
       this.svg = Snap(document.createElement('svg'));

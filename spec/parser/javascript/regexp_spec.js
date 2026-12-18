@@ -1,7 +1,7 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import util from '../../../src/js/util.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/regexp.js', function() {
 
@@ -9,19 +9,16 @@ describe('parser/javascript/regexp.js', function() {
     'Regexp',
     {
       'test': {
-        proxy: jasmine.objectContaining({ textValue: 'test' }),
+        proxy: jasmine.objectContaining({ text: 'test' }),
       },
       'part 1|part 2': {
         matches: [
-          jasmine.objectContaining({ textValue: 'part 1' }),
-          jasmine.objectContaining({ textValue: 'part 2' }),
+          jasmine.objectContaining({ text: 'part 1' }),
+          jasmine.objectContaining({ text: 'part 2' }),
         ],
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__regexp();
-    },
+    str => parseAs(javascript, str, 'regexp'),
   );
 
   describe('#_render', function() {
@@ -29,7 +26,7 @@ describe('parser/javascript/regexp.js', function() {
     beforeEach(function() {
       let counter = 0;
 
-      this.node = new javascript.Parser('a|b').__consume__regexp();
+      this.node = parseAs(javascript, 'a|b', 'regexp');
 
       this.node.container = jasmine.createSpyObj('container', [
         'addClass',
@@ -134,7 +131,7 @@ describe('parser/javascript/regexp.js', function() {
   describe('#madeSide', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a|b').__consume__regexp();
+      this.node = parseAs(javascript, 'a|b', 'regexp');
 
       this.containerBox = {
         cy: 50,
@@ -198,7 +195,7 @@ describe('parser/javascript/regexp.js', function() {
   describe('#makeCurve', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a|b').__consume__regexp();
+      this.node = parseAs(javascript, 'a|b', 'regexp');
 
       this.containerBox = {
         cy: 50,
@@ -283,7 +280,7 @@ describe('parser/javascript/regexp.js', function() {
   describe('#makeConnector', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a|b').__consume__regexp();
+      this.node = parseAs(javascript, 'a|b', 'regexp');
 
       this.containerBox = {
         width: 4,

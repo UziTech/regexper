@@ -1,10 +1,12 @@
 // AnyCharacter nodes are for `*` regular expression syntax. They are rendered
 // as just an "any character" label.
 
-export default {
+import { createParserType } from './node.js';
+
+export const AnyCharacterType = createParserType({
   type: 'any-character',
 
-  _render() {
+  render() {
     return this.renderLabel('any character');
   },
-};
+});

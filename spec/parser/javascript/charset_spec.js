@@ -1,8 +1,7 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import Node from '../../../src/js/parser/node.js';
 import util from '../../../src/js/util.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/charset.js', function() {
 
@@ -12,55 +11,51 @@ describe('parser/javascript/charset.js', function() {
       '[abc]': {
         label: 'One of:',
         elements: [
-          jasmine.objectContaining({ type: 'literal', textValue: 'a' }),
-          jasmine.objectContaining({ type: 'literal', textValue: 'b' }),
-          jasmine.objectContaining({ type: 'literal', textValue: 'c' }),
+          jasmine.objectContaining({ type: 'literal', text: 'a' }),
+          jasmine.objectContaining({ type: 'literal', text: 'b' }),
+          jasmine.objectContaining({ type: 'literal', text: 'c' }),
         ],
       },
       '[^abc]': {
         label: 'None of:',
         elements: [
-          jasmine.objectContaining({ type: 'literal', textValue: 'a' }),
-          jasmine.objectContaining({ type: 'literal', textValue: 'b' }),
-          jasmine.objectContaining({ type: 'literal', textValue: 'c' }),
+          jasmine.objectContaining({ type: 'literal', text: 'a' }),
+          jasmine.objectContaining({ type: 'literal', text: 'b' }),
+          jasmine.objectContaining({ type: 'literal', text: 'c' }),
         ],
       },
       '[aaa]': {
         label: 'One of:',
         elements: [
-          jasmine.objectContaining({ type: 'literal', textValue: 'a' }),
+          jasmine.objectContaining({ type: 'literal', text: 'a' }),
         ],
       },
       '[a-z]': {
         label: 'One of:',
         elements: [
-          jasmine.objectContaining({ type: 'charset-range', textValue: 'a-z' }),
+          jasmine.objectContaining({ type: 'charset-range', text: 'a-z' }),
         ],
       },
       '[\\b]': {
         label: 'One of:',
         elements: [
-          jasmine.objectContaining({ type: 'charset-escape', textValue: '\\b' }),
+          jasmine.objectContaining({ type: 'charset-escape', text: '\\b' }),
         ],
       },
 
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__charset();
-    },
+    str => parseAs(javascript, str, 'charset'),
   );
 
   it('adds a warning for character sets the contain non-standard escapes', function() {
-    Node.state = { warnings: [] };
-    const node = new javascript.Parser('[\\c]').__consume__charset();
+    const node = parseAs(javascript, '[\\c]', 'charset');
     expect(node.state.warnings).toEqual(['The character set "[\\c]" contains the \\c escape followed by a character other than A-Z. This can lead to different behavior depending on browser. The representation here is the most common interpretation.']);
   });
 
-  describe('_anchor property', function() {
+  describe('#getAnchor', function() {
 
     it('calculates the anchor based on the partContainer', function() {
-      const node = new javascript.Parser('[a]').__consume__charset();
+      const node = parseAs(javascript, '[a]', 'charset');
 
       node.partContainer = jasmine.createSpyObj('partContainer', ['getBBox']);
       node.partContainer.getBBox.and.returnValue({
@@ -71,7 +66,7 @@ describe('parser/javascript/charset.js', function() {
         localMatrix: Snap.matrix().translate(3, 8),
       });
 
-      expect(node._anchor).toEqual({
+      expect(node.getAnchor()).toEqual({
         ay: 28,
       });
     });
@@ -83,7 +78,7 @@ describe('parser/javascript/charset.js', function() {
     beforeEach(function() {
       let counter = 0;
 
-      this.node = new javascript.Parser('[a]').__consume__charset();
+      this.node = parseAs(javascript, '[a]', 'charset');
       this.node.label = 'example label';
       this.node.elements = [
         jasmine.createSpyObj('item', ['render']),

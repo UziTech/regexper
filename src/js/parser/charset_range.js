@@ -2,12 +2,13 @@
 // literal or escape nodes are rendered with a hyphen between them.
 
 import util from '../util.js';
+import { createParserType } from './node.js';
 
-export default {
+export const CharsetRangeType = createParserType({
   type: 'charset-range',
 
   // Renders the charset range into the currently set container
-  async _render() {
+  async render() {
     const contents = [
       this.first,
       this.container.text(0, 0, '-'),
@@ -27,14 +28,12 @@ export default {
   },
 
   setup() {
-    // The two nodes for the range. In `[a-z]` these would be
-    // [Literal](./literal.html) nodes for "a" and "z".
-    this.first = this.properties.first;
-    this.last = this.properties.last;
+    this.first.setup(this.state);
+    this.last.setup(this.state);
 
     // Report invalid expression when extents of the range are out of order.
     if (this.first.ordinal > this.last.ordinal) {
-      throw `Range out of order in character class: ${this.textValue}`;
+      throw `Range out of order in character class: ${this.text}`;
     }
   },
-};
+});

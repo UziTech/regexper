@@ -1,5 +1,5 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/charset_escape.js', function() {
 
@@ -24,10 +24,7 @@ describe('parser/javascript/charset_escape.js', function() {
       '\\xab': { label: '0xAB', ordinal: 0xab },
       '\\uabcd': { label: 'U+ABCD', ordinal: 0xabcd },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__charset_terminal();
-    },
+    str => parseAs(javascript, str, 'charset_terminal'),
   );
 
 });

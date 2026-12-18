@@ -1,5 +1,5 @@
 import php from '../../../src/js/parser/php/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/comment.js', function() {
 
@@ -7,20 +7,16 @@ describe('parser/php/comment.js', function() {
     'Comment',
     {
       '(?#comment)': {
-        comment: 'comment',
+        commentLabel: 'comment',
       },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__comment();
-    },
+    str => parseAs(php, str, 'comment'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new php.Parser('(?#comment)');
-      this.node = parser.__consume__comment();
+      this.node = parseAs(php, '(?#comment)', 'comment');
 
       spyOn(this.node, "renderLabel");
     });

@@ -1,12 +1,14 @@
-export default {
+import { createParserType } from './node.js';
+
+export const AnchorType = createParserType({
   type: 'anchor',
 
-  _render() {
+  render() {
     return this.renderLabel(this.label);
   },
 
   setup() {
-    this.label = this.labels[this.textValue];
+    this.label = this.labels[this.text];
   },
 
   labels: {
@@ -17,4 +19,4 @@ export default {
     '\\z': 'End of line',
     '\\Z': 'End of line',
   },
-};
+});

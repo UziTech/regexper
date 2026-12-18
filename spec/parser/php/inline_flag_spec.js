@@ -1,6 +1,6 @@
 import php from '../../../src/js/parser/php/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/inline_flag.js', function() {
 
@@ -8,28 +8,28 @@ describe('parser/php/inline_flag.js', function() {
     'InlineFlag',
     {
       '(?i)': {
-        flags: ['Ignore Case'],
+        flagStrs: ['Ignore Case'],
       },
       '(?m)': {
-        flags: ['Multiline'],
+        flagStrs: ['Multiline'],
       },
       '(?s)': {
-        flags: ['Dot All'],
+        flagStrs: ['Dot All'],
       },
       '(?x)': {
-        flags: ['Ignore Whitespace'],
+        flagStrs: ['Ignore Whitespace'],
       },
       '(?U)': {
-        flags: ['Invert Greedy'],
+        flagStrs: ['Invert Greedy'],
       },
       '(?X)': {
-        flags: ['Extra Functionality'],
+        flagStrs: ['Extra Functionality'],
       },
       '(?J)': {
-        flags: ['Duplicate Group Names'],
+        flagStrs: ['Duplicate Group Names'],
       },
       '(?imsxUXJ)': {
-        flags: [
+        flagStrs: [
           'Ignore Case',
           'Multiline',
           'Dot All',
@@ -40,24 +40,20 @@ describe('parser/php/inline_flag.js', function() {
         ],
       },
       '(?imismis)': {
-        flags: [
+        flagStrs: [
           'Ignore Case',
           'Multiline',
           'Dot All',
         ],
       },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__inline_flag();
-    },
+    str => parseAs(php, str, 'inline_flag'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new php.Parser('(?i)');
-      this.node = parser.__consume__inline_flag();
+      this.node = parseAs(php, '(?i)', 'inline_flag');
       this.node.state = {};
 
       this.svg = Snap(document.createElement('svg'));

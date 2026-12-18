@@ -1,5 +1,5 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/repeat_spec.js', function() {
 
@@ -20,16 +20,12 @@ describe('parser/javascript/repeat_spec.js', function() {
       },
       '{,42}': null,
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__repeat_spec();
-    },
+    str => parseAs(javascript, str, 'repeat_spec'),
   );
 
   it('throws an exception when the numbers are out of order', function() {
-    const parser = new javascript.Parser('{42,24}');
     expect(() => {
-      parser.__consume__repeat_spec();
+      parseAs(javascript, '{42,24}', 'repeat_spec');
     }).toThrow('Numbers out of order: {42,24}');
   });
 

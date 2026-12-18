@@ -2,13 +2,13 @@
 // differ from other [Escape](./escape.html) nodes in that `\b` matches a
 // backspace character instead of a word boundary.
 
-import Escape from './escape.js';
+import { EscapeType } from './escape.js';
+import { createParserType } from './node.js';
 
-export default {
-  // Extend Escape node
-  ...Escape,
+export const CharsetEscapeType = createParserType({
+  ...EscapeType.config,
 
   type: 'charset-escape',
 
   b: ['backspace', 0x08, true],
-};
+});

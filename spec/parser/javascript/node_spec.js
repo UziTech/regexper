@@ -1,74 +1,34 @@
-import Node from '../../../src/js/parser/node.js';
+import { createParserType } from '../../../src/js/parser/node.js';
+import ParserState from '../../../src/js/parser/parser_state.js';
 import Snap from 'snapsvg-cjs';
 
 describe('parser/javascript/node.js', function() {
 
   beforeEach(function() {
-    Node.state = {};
-    this.node = new Node();
+    this.node = createParserType({
+      type: 'example-type',
+      getAnchor: jasmine.createSpy('getAnchor'),
+      setup: jasmine.createSpy('setup'),
+      render: jasmine.createSpy('render'),
+    });
   });
 
-  it('references the state from Node.state', function() {
-    Node.state.example = 'example state';
-    expect(this.node.state.example).toEqual('example state');
-  });
-
-  describe('module setter', function() {
-
-    it('extends the node with the module', function() {
-      this.node.module = { example: 'value' };
-      expect(this.node.example).toEqual('value');
-    });
-
-    it('calls the module #setup method', function() {
-      const setup = jasmine.createSpy('setup');
-      this.node.module = { setup };
-      expect(setup).toHaveBeenCalled();
-    });
-
-    it('sets up any defined properties and removes \'definedProperties\' field', function() {
-      this.node.module = {
-        definedProperties: {
-          example: {
-            get: function() {
-              return 'value';
-            },
-          },
-        },
-      };
-      expect(this.node.example).toEqual('value');
-      expect(this.node.definedProperties).toBeUndefined();
-    });
-
-  });
-
-  describe('container setter', function() {
-
-    it('adds a class to the container element', function() {
-      const container = jasmine.createSpyObj('container', ['addClass']);
-      this.node.type = 'example type';
-      this.node.container = container;
-      expect(container.addClass).toHaveBeenCalledWith('example type');
-    });
-
-  });
-
-  describe('anchor getter', function() {
+  describe('#getAnchor', function() {
 
     describe('when a proxy node is used', function() {
 
       it('returns the anchor from the proxy', function() {
-        this.node.proxy = { anchor: 'example anchor' };
-        expect(this.node.anchor).toEqual('example anchor');
+        this.node.proxy = { getAnchor: () => 'example anchor' };
+        expect(this.node.getAnchor()).toEqual('example anchor');
       });
 
     });
 
     describe('when a proxy node is not used', function() {
 
-      it('returns _anchor of the node', function() {
-        this.node._anchor = { example: 'value' };
-        expect(this.node.anchor).toEqual({
+      it('returns _getAnchor result of the node', function() {
+        this.node._getAnchor.and.returnValue({ example: 'value' });
+        expect(this.node.getAnchor()).toEqual({
           example: 'value',
         });
       });
@@ -81,9 +41,9 @@ describe('parser/javascript/node.js', function() {
 
     it('returns the normalized bbox of the container merged with the anchor', function() {
       this.node.proxy = {
-        anchor: {
+        getAnchor: () => ({
           anchor: 'example anchor',
-        },
+        }),
       };
       this.node.container = jasmine.createSpyObj('container', ['addClass', 'getBBox']);
       this.node.container.getBBox.and.returnValue({
@@ -119,6 +79,10 @@ describe('parser/javascript/node.js', function() {
 
   describe('#deferredStep', function() {
 
+    beforeEach(function() {
+      this.node.state = new ParserState();
+    });
+
     it('resolves the returned promise when the render is not canceled', async function() {
       try {
         const result = await this.node.deferredStep('result');
@@ -140,12 +104,27 @@ describe('parser/javascript/node.js', function() {
 
   });
 
+  describe('#setup', function() {
+
+    it('stores the state', function() {
+      this.node.setup({ example: 'example state' });
+      expect(this.node.state.example).toEqual('example state');
+    });
+
+    it('calls _setup', function() {
+      this.node.setup(new ParserState());
+      expect(this.node._setup).toHaveBeenCalled();
+    });
+
+  });
+
   describe('#renderLabel', function() {
 
     beforeEach(function() {
       this.group = jasmine.createSpyObj('group', ['addClass', 'rect', 'text']);
       this.group.addClass.and.returnValue(this.group);
 
+      this.node.state = new ParserState();
       this.node.container = jasmine.createSpyObj('container', ['addClass', 'group']);
       this.node.container.group.and.returnValue(this.group);
 
@@ -220,7 +199,13 @@ describe('parser/javascript/node.js', function() {
   describe('#render', function() {
 
     beforeEach(function() {
+      this.node.state = new ParserState();
       this.container = jasmine.createSpyObj('container', ['addClass']);
+    });
+
+    it('adds a class to the container element', async function() {
+      await this.node.render(this.container);
+      expect(this.container.addClass).toHaveBeenCalledWith('example-type');
     });
 
     describe('when a proxy node is used', function() {
@@ -246,7 +231,7 @@ describe('parser/javascript/node.js', function() {
 
       beforeEach(function() {
         this.deferred = this.testablePromise();
-        this.node._render = jasmine.createSpy('_render').and.returnValue(this.deferred.promise);
+        this.node._render.and.returnValue(this.deferred.promise);
       });
 
       it('sets the container', async function() {
@@ -304,11 +289,10 @@ describe('parser/javascript/node.js', function() {
       this.rect = svg.rect();
       this.content = svg.rect();
 
+      this.node.state = new ParserState();
       this.node.container = jasmine.createSpyObj('container', ['addClass', 'text', 'rect', 'prepend']);
       this.node.container.text.and.returnValue(this.text);
       this.node.container.rect.and.returnValue(this.rect);
-
-      this.node.type = 'example-type';
     });
 
     it('creates a text element', async function() {

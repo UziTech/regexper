@@ -1,3 +1,16 @@
+import ParserState from '../src/js/parser/parser_state.js';
+
+export function parseAs({ grammar, types }, str, type) {
+  const parser = new grammar.Parser(str, undefined, types);
+  const node = parser[`_read_${type}`]();
+
+  if (node.setup) {
+    node.setup(new ParserState());
+  }
+
+  return node;
+}
+
 export function testEach(title, obj, func, only) {
   for (const str in obj) {
     const content = obj[str];
@@ -6,7 +19,7 @@ export function testEach(title, obj, func, only) {
       expect(typeof content).toBe("object");
       const actual = func(str);
       if (content === null) {
-        expect(actual).toBe(null);
+        expect(actual).toEqual({});
       } else {
         for (const prop in content) {
           if (typeof actual[prop] === "function") {
