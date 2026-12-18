@@ -3,6 +3,7 @@
 // rendering of [MatchFragment](./match_fragment.html) nodes.
 
 import Snap from 'snapsvg-cjs';
+import { createParserType } from './node.js';
 
 function formatTimes(times) {
   if (times === 1) {
@@ -12,67 +13,61 @@ function formatTimes(times) {
   }
 }
 
-export default {
-  definedProperties: {
-    // Translation to apply to content to be repeated to account for the loop
-    // and skip lines.
-    contentPosition: {
-      get: function() {
-        const matrix = Snap.matrix();
+export const RepeatType = createParserType({
+  type: 'repeat',
 
-        if (this.hasSkip) {
-          return matrix.translate(15, 10);
-        } else if (this.hasLoop) {
-          return matrix.translate(10, 0);
-        } else {
-          return matrix.translate(0, 0);
-        }
-      },
-    },
+  // Translation to apply to content to be repeated to account for the loop
+  // and skip lines.
+  getContentPosition() {
+    const matrix = Snap.matrix();
 
-    // Label to place of loop path to indicate the number of times that path
-    // may be followed.
-    label: {
-      get: function() {
-        if (this.minimum === this.maximum) {
-          if (this.minimum === 0) {
-            return undefined;
-          }
-          return formatTimes(this.minimum - 1);
-        } else if (this.minimum <= 1 && this.maximum >= 2) {
-          return `at most ${formatTimes(this.maximum - 1)}`;
-        } else if (this.minimum >= 2) {
-          if (this.maximum === -1) {
-            return `${this.minimum - 1}+ times`;
-          } else {
-            return `${this.minimum - 1}\u2026${formatTimes(this.maximum - 1)}`;
-          }
-        }
-      },
-    },
+    if (this.hasSkip) {
+      return matrix.translate(15, 10);
+    } else if (this.hasLoop) {
+      return matrix.translate(10, 0);
+    } else {
+      return matrix.translate(0, 0);
+    }
+  },
 
-    // Tooltip to place of loop path label to provide further details.
-    tooltip: {
-      get: function() {
-        let repeatCount;
-        if (this.minimum === this.maximum) {
-          if (this.minimum === 0) {
-            repeatCount = undefined;
-          } else {
-            repeatCount = formatTimes(this.minimum);
-          }
-        } else if (this.minimum <= 1 && this.maximum >= 2) {
-          repeatCount = `at most ${formatTimes(this.maximum)}`;
-        } else if (this.minimum >= 2) {
-          if (this.maximum === -1) {
-            repeatCount = `${this.minimum}+ times`;
-          } else {
-            repeatCount = `${this.minimum}\u2026${formatTimes(this.maximum)}`;
-          }
-        }
-        return repeatCount ? `repeats ${repeatCount} in total` : repeatCount;
-      },
-    },
+  // Label to place of loop path to indicate the number of times that path
+  // may be followed.
+  getLabel() {
+    if (this.minimum === this.maximum) {
+      if (this.minimum === 0) {
+        return undefined;
+      }
+      return formatTimes(this.minimum - 1);
+    } else if (this.minimum <= 1 && this.maximum >= 2) {
+      return `at most ${formatTimes(this.maximum - 1)}`;
+    } else if (this.minimum >= 2) {
+      if (this.maximum === -1) {
+        return `${this.minimum - 1}+ times`;
+      } else {
+        return `${this.minimum - 1}\u2026${formatTimes(this.maximum - 1)}`;
+      }
+    }
+  },
+
+  // Tooltip to place of loop path label to provide further details.
+  getTooltip() {
+    let repeatCount;
+    if (this.minimum === this.maximum) {
+      if (this.minimum === 0) {
+        repeatCount = undefined;
+      } else {
+        repeatCount = formatTimes(this.minimum);
+      }
+    } else if (this.minimum <= 1 && this.maximum >= 2) {
+      repeatCount = `at most ${formatTimes(this.maximum)}`;
+    } else if (this.minimum >= 2) {
+      if (this.maximum === -1) {
+        repeatCount = `${this.minimum}+ times`;
+      } else {
+        repeatCount = `${this.minimum}\u2026${formatTimes(this.maximum)}`;
+      }
+    }
+    return repeatCount ? `repeats ${repeatCount} in total` : repeatCount;
   },
 
   // Returns the path spec to render the line that skips over the content for
@@ -115,12 +110,14 @@ export default {
   },
 
   setup() {
-    this.minimum = this.properties.spec.minimum;
-    this.maximum = this.properties.spec.maximum;
-    this.greedy = (this.properties.modifier.textValue !== '?');
+    this.spec.setup(this.state);
+
+    this.minimum = this.spec.minimum;
+    this.maximum = this.spec.maximum;
+    this.greedy = (this.modifier.text !== '?');
     // FIXME: I'm not sure how to show possessive
-    this.possessive = (this.properties.modifier.textValue === '+');
+    this.possessive = (this.modifier.text === '+');
     this.hasSkip = (this.minimum === 0);
     this.hasLoop = (this.maximum === -1 || this.maximum > 1);
   },
-};
+});

@@ -2,11 +2,13 @@
 // the description of the escape and the numeric code it matches when
 // appropriate.
 
-export default {
+import { createParserType } from './node.js';
+
+export const SubroutineType = createParserType({
   type: 'subroutine',
 
   // Renders the escape into the currently set container.
-  async _render() {
+  async render() {
     const label = await this.renderLabel(this.label);
 
     label.select('rect').attr({
@@ -18,15 +20,15 @@ export default {
 
   setup() {
     // The group to recurse.
-    this.group = this.properties.group.textValue;
+    const group = this.group.text;
 
-    if (this.group === "R" || this.group === "0") {
+    if (group === "R" || group === "0") {
       this.label = "Subroutine (entire expression)";
-    } else if (this.group.match(/^-?\d+$/)) {
-      this.label = "Subroutine (group = " + this.group + ")";
+    } else if (group.match(/^-?\d+$/)) {
+      this.label = "Subroutine (group = " + group + ")";
     } else {
-      const name = this.group.replace(/^(?:&|P>)/, "");
+      const name = group.replace(/^(?:&|P>)/, "");
       this.label = "Subroutine (group = '" + name + "')";
     }
   },
-};
+});

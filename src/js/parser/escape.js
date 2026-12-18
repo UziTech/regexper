@@ -3,6 +3,7 @@
 // appropriate.
 
 import util from '../util.js';
+import { createParserType } from './node.js';
 
 function hex(value) {
   let str = value.toString(16).toUpperCase();
@@ -14,11 +15,11 @@ function hex(value) {
   return `(0x${str})`;
 }
 
-export default {
+export const EscapeType = createParserType({
   type: 'escape',
 
   // Renders the escape into the currently set container.
-  async _render() {
+  async render() {
     const label = await this.renderLabel(this.label);
 
     label.select('rect').attr({
@@ -32,9 +33,9 @@ export default {
     let addHex;
 
     // The escape code. For an escape such as `\b` it would be "b".
-    this.code = this.properties.esc.properties.code.textValue;
+    this.code = this.esc.code.text;
     // The argument. For an escape such as `\xab` it would be "ab".
-    this.arg = this.properties.esc.properties.arg.textValue;
+    this.arg = this.esc.arg.text;
     // Retrieves the label, ordinal value, an flag to control adding hex value
     // from the escape code mappings
     [this.label, this.ordinal, addHex] = util.getResult(this, this.code);
@@ -91,4 +92,4 @@ export default {
   u() {
     return [`U+${this.arg.toUpperCase()}`, parseInt(this.arg, 16), false];
   },
-};
+});

@@ -25,6 +25,15 @@ describe('parser/javascript/parser_state.js', function() {
       expect(this.progress.style.width).toEqual('20.00%');
     });
 
+    it('does not throw when no progress element is provided', function() {
+      const state = new ParserState();
+      expect(() => {
+        state.renderCounter = 50;
+        state.renderCounter = 10;
+      }).not.toThrow();
+      expect(state.renderCounter).toEqual(10);
+    });
+
   });
 
 });

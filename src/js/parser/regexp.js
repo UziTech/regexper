@@ -3,12 +3,13 @@
 
 import Snap from 'snapsvg-cjs';
 import util from '../util.js';
+import { createParserType } from './node.js';
 
-export default {
+export const RegexpType = createParserType({
   type: 'regexp',
 
   // Renders the regexp into the currently set container.
-  async _render() {
+  async render() {
     const matchContainer = this.container.group()
       .addClass('regexp-matches')
       .transform(Snap.matrix()
@@ -114,14 +115,16 @@ export default {
   },
 
   setup() {
-    if (this.properties.alternates.elements.length === 0) {
+    if (this.alternates.elements.length === 0) {
       // When there is only one match node to render, proxy to it.
-      this.proxy = this.properties.match;
+      this.proxy = this.match;
+      this.proxy.setup(this.state);
     } else {
       // Merge all the match nodes into one array.
-      this.matches = [this.properties.match].concat(
-        this.properties.alternates.elements.map(element => element.properties.match),
+      this.matches = [this.match].concat(
+        this.alternates.elements.map(element => element.match),
       );
+      this.matches.forEach(match => match.setup(this.state));
     }
   },
-};
+});

@@ -29,7 +29,7 @@ export default class ParserState {
 
     this._renderCounter = value;
 
-    if (this._maxCounter && !this.cancelRender) {
+    if (this._maxCounter && !this.cancelRender && this._progress) {
       this._progress.style.width = ((1 - this.renderCounter / this._maxCounter) * 100).toFixed(2) + '%';
     }
   }

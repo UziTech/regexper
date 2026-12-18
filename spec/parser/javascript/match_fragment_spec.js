@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/match_fragment.js', function() {
 
@@ -8,29 +8,36 @@ describe('parser/javascript/match_fragment.js', function() {
     'MatchFragment',
     {
       'a': {
-        proxy: jasmine.objectContaining({ textValue: 'a' }),
+        proxy: jasmine.objectContaining({ text: 'a' }),
         canMerge: true,
       },
       '\\b': {
-        proxy: jasmine.objectContaining({ textValue: '\\b' }),
+        proxy: jasmine.objectContaining({ text: '\\b' }),
         canMerge: false,
+      },
+      'a{1}': {
+        proxy: jasmine.objectContaining({ text: 'a' }),
+        canMerge: true,
+        repeat: jasmine.objectContaining({
+          minimum: 1,
+          maximum: 1,
+          hasSkip: false,
+          hasLoop: false,
+        }),
       },
       'a*': {
-        content: jasmine.objectContaining({ textValue: 'a' }),
-        repeat: jasmine.objectContaining({ textValue: '*' }),
+        content: jasmine.objectContaining({ text: 'a' }),
+        repeat: jasmine.objectContaining({ text: '*' }),
         canMerge: false,
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__match_fragment();
-    },
+    str => parseAs(javascript, str, 'match_fragment'),
   );
 
-  describe('_anchor property', function() {
+  describe('#_getAnchor', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match_fragment();
+      this.node = parseAs(javascript, 'a', 'match_fragment');
 
       this.node.content = {
         getBBox() {
@@ -47,7 +54,7 @@ describe('parser/javascript/match_fragment.js', function() {
     });
 
     it('applies the local transform to the content anchor', function() {
-      expect(this.node._anchor).toEqual({
+      expect(this.node._getAnchor()).toEqual({
         ax: 11,
         ax2: 12,
         ay: 23,
@@ -59,7 +66,7 @@ describe('parser/javascript/match_fragment.js', function() {
   describe('#_render', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match_fragment();
+      this.node = parseAs(javascript, 'a', 'match_fragment');
 
       this.node.container = jasmine.createSpyObj('container', [
         'addClass',
@@ -81,7 +88,7 @@ describe('parser/javascript/match_fragment.js', function() {
       this.renderDeferred.resolve();
 
       this.node.repeat = {
-        contentPosition: 'example position',
+        getContentPosition: jasmine.createSpy('getContentPosition').and.returnValue('example position'),
         skipPath: jasmine.createSpy('skipPath').and.returnValue('skip path'),
         loopPath: jasmine.createSpy('loopPath').and.returnValue('loop path'),
       };
@@ -123,9 +130,12 @@ describe('parser/javascript/match_fragment.js', function() {
   describe('#loopLabel', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match_fragment();
+      this.node = parseAs(javascript, 'a', 'match_fragment');
 
-      this.node.repeat = {};
+      this.node.repeat = {
+        getLabel: jasmine.createSpy('getLabel'),
+        getTooltip: jasmine.createSpy('getTooltip'),
+      };
 
       this.node.container = jasmine.createSpyObj('container', [
         'addClass',
@@ -152,12 +162,34 @@ describe('parser/javascript/match_fragment.js', function() {
     describe('when a label is defined', function() {
 
       beforeEach(function() {
-        this.node.repeat.label = 'example label';
+        this.node.repeat.getLabel.and.returnValue('example label');
       });
 
       it('renders a text element', function() {
         this.node.loopLabel();
         expect(this.node.container.text).toHaveBeenCalledWith(0, 0, ['example label']);
+      });
+
+      describe('when a tooltip is defined', function() {
+
+        beforeEach(function() {
+          this.node.repeat.getTooltip.and.returnValue('example tooltip');
+          this.tooltip = jasmine.createSpyObj('tooltip', ['append']);
+          this.tooltip.append.and.returnValue(this.tooltip);
+          this.tooltipText = 'tooltip text element';
+          this.node.container.el = jasmine.createSpy('el').and.returnValue(this.tooltip);
+          this.node.container.text.and.returnValues(this.text, this.tooltipText);
+          this.text.append = jasmine.createSpy('append');
+        });
+
+        it('appends a title element with the tooltip text to the label', function() {
+          this.node.loopLabel();
+          expect(this.node.container.el).toHaveBeenCalledWith('title');
+          expect(this.node.container.text).toHaveBeenCalledWith(0, 0, 'example tooltip');
+          expect(this.tooltip.append).toHaveBeenCalledWith(this.tooltipText);
+          expect(this.text.append).toHaveBeenCalledWith(this.tooltip);
+        });
+
       });
 
       describe('when there is a skip loop', function() {

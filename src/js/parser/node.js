@@ -1,190 +1,169 @@
-// Base class for all nodes in the parse tree. An instance of this class is
-// created for each parsed node, and then extended with one of the node-type
-// modules.
+// Factory for all nodes in the parse tree. Canopy extends each parsed node
+// with one of the node-type objects created by this helper.
 import Snap from 'snapsvg-cjs';
 import util from '../util.js';
 
-export default class Node {
-  // Arguments passed in are defined by the canopy tool.
-  constructor(textValue, offset, elements, properties) {
-    this.textValue = textValue;
-    this.offset = offset;
-    this.elements = elements || [];
+export function createParserType(config) {
+  const { type, getAnchor, setup, render, ...node } = config;
+  return {
+    ...node,
 
-    this.properties = properties;
+    config,
 
-    // This is the current parser state (an instance
-    // [ParserState](./parser_state.html).)
-    this.state = Node.state;
-  }
+    type,
 
-  // Node-type module to extend the Node instance with. Setting of this is
-  // done by canopy during parsing and is setup in [parser.js](./parser.html).
-  set module(mod) {
-    for (const prop in mod) {
-      this[prop] = mod[prop];
-    }
+    _render: render || (() => {
+      // eslint-disable-next-line no-console
+      console.log(`No render defined for ${type}`);
+    }),
+    _setup: setup || (() => {}),
+    _getAnchor: getAnchor || (() => ({})),
 
-    if (this.setup) {
-      this.setup();
-    }
+    // The anchor defines the points on the left and right of the rendered node
+    // that the centerline of the rendered expression connects to. For most
+    // nodes, this element will be defined by the normalizeBBox method in
+    // [Util](../util.html).
+    getAnchor() {
+      if (this.proxy) {
+        return this.proxy.getAnchor();
+      } else {
+        return this._getAnchor();
+      }
+    },
 
-    if (this.definedProperties) {
-      for (const name in this.definedProperties) {
-        Object.defineProperty(this, name, this.definedProperties[name]);
+    // Returns the bounding box of the container with the anchor included.
+    getBBox() {
+      return {
+        ...util.normalizeBBox(this.container.getBBox()),
+        ...this.getAnchor(),
+      };
+    },
+
+    // Transforms the container.
+    //
+    // - __matrix__ - A matrix transform to be applied. Created using Snap.svg.
+    transform(matrix) {
+      return this.container.transform(matrix);
+    },
+
+    // Returns a Promise that will be resolved with the provided value. If the
+    // render is cancelled before the Promise is resolved, then an exception will
+    // be thrown to halt any rendering.
+    //
+    // - __value__ - Value to resolve the returned promise with.
+    async deferredStep(value) {
+      await util.tick();
+
+      if (this.state.cancelRender) {
+        throw 'Render cancelled';
       }
 
-      delete this.definedProperties;
-    }
-  }
+      return value;
+    },
 
-  // The SVG element to render this node into. A node-type class is
-  // automatically added to the container. The class to set is defined on the
-  // module set during parsing.
-  set container(container) {
-    this._container = container;
-    this._container.addClass(this.type);
-  }
+    // Prepare the node for rendering.
+    //
+    // - __state__ - The current [ParserState](./parser_state.html).
+    setup(state) {
+      this.state = state;
+      this._setup();
+    },
 
-  get container() {
-    return this._container;
-  }
+    // Render this node.
+    //
+    // - __container__ - Optional element to render this node into. A container
+    //    must be specified, but if it has already been set, then it does not
+    //    need to be provided to render.
+    async render(container) {
+      if (container) {
+        this.container = container;
+      }
+      this.container.addClass(type);
 
-  // The anchor defined the points on the left and right of the rendered node
-  // that the centerline of the rendered expression connects to. For most
-  // nodes, this element will be defined by the normalizeBBox method in
-  // [Util](../util.html).
-  get anchor() {
-    if (this.proxy) {
-      return this.proxy.anchor;
-    } else {
-      return this._anchor || {};
-    }
-  }
+      if (this.proxy) {
+        // For nodes that proxy to a child node, just render the child.
+        return this.proxy.render(this.container);
+      }
 
-  // Returns the bounding box of the container with the anchor included.
-  getBBox() {
-    return {
-      ...util.normalizeBBox(this.container.getBBox()),
-      ...this.anchor,
-    };
-  }
+      // Non-proxied nodes call their _render method (defined by the node-type
+      // module).
+      this.state.renderCounter++;
+      await this._render();
+      this.state.renderCounter--;
+      return this;
+    },
 
-  // Transforms the container.
-  //
-  // - __matrix__ - A matrix transform to be applied. Created using Snap.svg.
-  transform(matrix) {
-    return this.container.transform(matrix);
-  }
+    // Renders a label centered within a rectangle which can be styled. Returns
+    // a Promise which will be resolved with the SVG group the rect and text are
+    // rendered in.
+    //
+    // - __text__ - String or array of strings to render as a label.
+    async renderLabel(text) {
+      const group = this.container.group()
+        .addClass('label');
+      const rect = group.rect();
+      const label = group.text(0, 0, [text].flat());
 
-  // Returns a Promise that will be resolved with the provided value. If the
-  // render is cancelled before the Promise is resolved, then an exception will
-  // be thrown to halt any rendering.
-  //
-  // - __value__ - Value to resolve the returned promise with.
-  async deferredStep(value) {
-    await util.tick();
+      await this.deferredStep();
 
-    if (this.state.cancelRender) {
-      throw 'Render cancelled';
-    }
+      const box = label.getBBox();
+      const margin = 5;
 
-    return value;
-  }
+      label.transform(Snap.matrix()
+        .translate(margin, box.height / 2 + 2 * margin));
 
-  // Render this node.
-  //
-  // - __container__ - Optional element to render this node into. A container
-  //    must be specified, but if it has already been set, then it does not
-  //    need to be provided to render.
-  async render(container) {
-    if (container) {
-      this.container = container;
-    }
-
-    if (this.proxy) {
-      // For nodes that proxy to a child node, just render the child.
-      return this.proxy.render(this.container);
-    }
-
-    // Non-proxied nodes call their _render method (defined by the node-type
-    // module).
-    this.state.renderCounter++;
-    await this._render();
-    this.state.renderCounter--;
-    return this;
-  }
-
-  // Renders a label centered within a rectangle which can be styled. Returns
-  // a Promise which will be resolved with the SVG group the rect and text are
-  // rendered in.
-  //
-  // - __text__ - String or array of strings to render as a label.
-  async renderLabel(text) {
-    const group = this.container.group()
-      .addClass('label');
-    const rect = group.rect();
-    const label = group.text(0, 0, [text].flat());
-
-    await this.deferredStep();
-
-    const box = label.getBBox();
-    const margin = 5;
-
-    label.transform(Snap.matrix()
-      .translate(margin, box.height / 2 + 2 * margin));
-
-    rect.attr({
-      width: box.width + 2 * margin,
-      height: box.height + 2 * margin,
-    });
-
-    return group;
-  }
-
-  // Renders a labeled box around another SVG element. Returns a Promise.
-  //
-  // - __text__ - String or array of strings to label the box with.
-  // - __content__ - SVG element to wrap in the box.
-  // - __options.padding__ - Pixels of padding to place between the content and
-  //    the box.
-  async renderLabeledBox(text, content, options = {}) {
-    const label = this.container.text(0, 0, [text].flat())
-      .addClass(`${this.type}-label`);
-    const box = this.container.rect()
-      .addClass(`${this.type}-box`)
-      .attr({
-        rx: 3,
-        ry: 3,
+      rect.attr({
+        width: box.width + 2 * margin,
+        height: box.height + 2 * margin,
       });
 
-    options = {
-      padding: 0,
-      ...options,
-    };
+      return group;
+    },
 
-    this.container.prepend(label);
-    this.container.prepend(box);
+    // Renders a labeled box around another SVG element. Returns a Promise.
+    //
+    // - __text__ - String or array of strings to label the box with.
+    // - __content__ - SVG element to wrap in the box.
+    // - __options.padding__ - Pixels of padding to place between the content and
+    //    the box.
+    async renderLabeledBox(text, content, options = {}) {
+      const label = this.container.text(0, 0, [text].flat())
+        .addClass(`${type}-label`);
+      const box = this.container.rect()
+        .addClass(`${type}-box`)
+        .attr({
+          rx: 3,
+          ry: 3,
+        });
 
-    await this.deferredStep();
+      options = {
+        padding: 0,
+        ...options,
+      };
 
-    const labelBox = label.getBBox();
-    const contentBox = content.getBBox();
-    const boxWidth = Math.max(contentBox.width + options.padding * 2, labelBox.width);
-    const boxHeight = contentBox.height + options.padding * 2;
+      this.container.prepend(label);
+      this.container.prepend(box);
 
-    label.transform(Snap.matrix()
-      .translate(0, labelBox.height));
+      await this.deferredStep();
 
-    box
-      .transform(Snap.matrix()
-        .translate(0, labelBox.height))
-      .attr({
-        width: boxWidth,
-        height: boxHeight,
-      });
+      const labelBox = label.getBBox();
+      const contentBox = content.getBBox();
+      const boxWidth = Math.max(contentBox.width + options.padding * 2, labelBox.width);
+      const boxHeight = contentBox.height + options.padding * 2;
 
-    content.transform(Snap.matrix()
-      .translate(boxWidth / 2 - contentBox.cx, labelBox.height + options.padding));
-  }
+      label.transform(Snap.matrix()
+        .translate(0, labelBox.height));
+
+      box
+        .transform(Snap.matrix()
+          .translate(0, labelBox.height))
+        .attr({
+          width: boxWidth,
+          height: boxHeight,
+        });
+
+      content.transform(Snap.matrix()
+        .translate(boxWidth / 2 - contentBox.cx, labelBox.height + options.padding));
+    },
+  };
 }

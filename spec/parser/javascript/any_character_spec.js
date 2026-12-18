@@ -1,5 +1,5 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/any_character.js', function() {
 
@@ -8,17 +8,13 @@ describe('parser/javascript/any_character.js', function() {
     {
       '.': { type: 'any-character' },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__terminal();
-    },
+    str => parseAs(javascript, str, 'terminal'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new javascript.Parser('.');
-      this.node = parser.__consume__terminal();
+      this.node = parseAs(javascript, '.', 'terminal');
     });
 
     it('renders a label', function() {

@@ -4,32 +4,29 @@
 // end of the Match.
 
 import util from '../util.js';
+import { createParserType } from './node.js';
 
-export default {
+export const MatchType = createParserType({
   type: 'match',
 
-  definedProperties: {
-    // Default anchor is overridden to attach the left point of the anchor to
-    // the first element, and the right point to the last element.
-    _anchor: {
-      get: function() {
-        const start = util.normalizeBBox(this.start.getBBox());
-        const end = util.normalizeBBox(this.end.getBBox());
-        const matrix = this.transform().localMatrix;
+  // Default anchor is overridden to attach the left point of the anchor to
+  // the first element, and the right point to the last element.
+  getAnchor() {
+    const start = util.normalizeBBox(this.start.getBBox());
+    const end = util.normalizeBBox(this.end.getBBox());
+    const matrix = this.transform().localMatrix;
 
-        return {
-          ax: matrix.x(start.ax, start.ay),
-          ax2: matrix.x(end.ax2, end.ay),
-          ay: matrix.y(start.ax, start.ay),
-        };
-      },
-    },
+    return {
+      ax: matrix.x(start.ax, start.ay),
+      ax2: matrix.x(end.ax2, end.ay),
+      ay: matrix.y(start.ax, start.ay),
+    };
   },
 
   // Renders the match into the currently set container.
-  async _render() {
+  async render() {
     // Render each of the match fragments.
-    const partPromises = this.parts.map(
+    const partPromises = this.renderedParts.map(
       part => part.render(this.container.group()));
     let items = partPromises.filter(Boolean);
 
@@ -76,7 +73,9 @@ export default {
 
   setup() {
     // Merged list of MatchFragments to be rendered.
-    this.parts = this.properties.parts.elements.reduce(function(result, node) {
+    this.renderedParts = this.parts.elements.reduce((result, node) => {
+      node.setup(this.state);
+
       const last = result[result.length - 1];
 
       if (last && node.canMerge && last.canMerge) {
@@ -93,8 +92,8 @@ export default {
     }, []);
 
     // When there is only one part, then proxy to the part.
-    if (this.parts.length === 1) {
-      this.proxy = this.parts[0];
+    if (this.renderedParts.length === 1) {
+      this.proxy = this.renderedParts[0];
     }
   },
-};
+});

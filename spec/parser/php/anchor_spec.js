@@ -1,5 +1,5 @@
 import php from '../../../src/js/parser/php/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/anchor.js', function() {
 
@@ -19,10 +19,7 @@ describe('parser/php/anchor.js', function() {
         label: 'End of line',
       },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__anchor();
-    },
+    str => parseAs(php, str, 'anchor'),
   );
 
 });

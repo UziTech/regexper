@@ -1,7 +1,7 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import util from '../../../src/js/util.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/match.js', function() {
 
@@ -9,39 +9,36 @@ describe('parser/javascript/match.js', function() {
     'Match',
     {
       'example': {
-        parts: [
+        renderedParts: [
           jasmine.objectContaining({
-            content: jasmine.objectContaining({ literal: 'example' }),
+            content: jasmine.objectContaining({ literalLabel: 'example' }),
           }),
         ],
         proxy: jasmine.objectContaining({
-          content: jasmine.objectContaining({ literal: 'example' }),
+          content: jasmine.objectContaining({ literalLabel: 'example' }),
         }),
       },
       'example*': {
-        parts: [
+        renderedParts: [
           jasmine.objectContaining({
-            content: jasmine.objectContaining({ literal: 'exampl' }),
+            content: jasmine.objectContaining({ literalLabel: 'exampl' }),
           }),
           jasmine.objectContaining({
-            content: jasmine.objectContaining({ literal: 'e' }),
+            content: jasmine.objectContaining({ literalLabel: 'e' }),
           }),
         ],
       },
       '': {
-        parts: [],
+        renderedParts: [],
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__match();
-    },
+    str => parseAs(javascript, str, 'match'),
   );
 
-  describe('_anchor property', function() {
+  describe('#_getAnchor', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match();
+      this.node = parseAs(javascript, 'a', 'match');
 
       this.node.start = jasmine.createSpyObj('start', ['getBBox']);
       this.node.start.getBBox.and.returnValue({
@@ -63,7 +60,7 @@ describe('parser/javascript/match.js', function() {
     });
 
     it('calculates the anchor from the start and end items', function() {
-      expect(this.node._anchor).toEqual({
+      expect(this.node._getAnchor()).toEqual({
         ax: 11,
         ax2: 15,
         ay: 23,
@@ -75,7 +72,7 @@ describe('parser/javascript/match.js', function() {
   describe('#_render', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match();
+      this.node = parseAs(javascript, 'a', 'match');
 
       this.node.container = jasmine.createSpyObj('container', [
         'addClass',
@@ -85,7 +82,7 @@ describe('parser/javascript/match.js', function() {
       ]);
       this.node.container.group.and.returnValue('example group');
 
-      this.node.parts = [
+      this.node.renderedParts = [
         jasmine.createSpyObj('part 0', ['render']),
         jasmine.createSpyObj('part 1', ['render']),
         jasmine.createSpyObj('part 2', ['render']),
@@ -97,9 +94,9 @@ describe('parser/javascript/match.js', function() {
         this.testablePromise(),
       ];
 
-      this.node.parts[0].render.and.returnValue(this.partDeferreds[0].promise);
-      this.node.parts[1].render.and.returnValue(this.partDeferreds[1].promise);
-      this.node.parts[2].render.and.returnValue(this.partDeferreds[2].promise);
+      this.node.renderedParts[0].render.and.returnValue(this.partDeferreds[0].promise);
+      this.node.renderedParts[1].render.and.returnValue(this.partDeferreds[1].promise);
+      this.node.renderedParts[2].render.and.returnValue(this.partDeferreds[2].promise);
 
       this.partDeferreds[0].resolve('part 0');
       this.partDeferreds[1].resolve('part 1');
@@ -111,9 +108,9 @@ describe('parser/javascript/match.js', function() {
 
     it('renders each part', async function() {
       await this.node._render();
-      expect(this.node.parts[0].render).toHaveBeenCalledWith('example group');
-      expect(this.node.parts[1].render).toHaveBeenCalledWith('example group');
-      expect(this.node.parts[2].render).toHaveBeenCalledWith('example group');
+      expect(this.node.renderedParts[0].render).toHaveBeenCalledWith('example group');
+      expect(this.node.renderedParts[1].render).toHaveBeenCalledWith('example group');
+      expect(this.node.renderedParts[2].render).toHaveBeenCalledWith('example group');
     });
 
     describe('positioning of items', function() {
@@ -153,7 +150,7 @@ describe('parser/javascript/match.js', function() {
   describe('#connectorPaths', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('a').__consume__match();
+      this.node = parseAs(javascript, 'a', 'match');
 
       this.items = [
         jasmine.createSpyObj('item 0', ['getBBox']),

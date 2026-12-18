@@ -1,5 +1,5 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/repeat_optional.js', function() {
 
@@ -11,10 +11,7 @@ describe('parser/javascript/repeat_optional.js', function() {
         maximum: 1,
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__repeat_optional();
-    },
+    str => parseAs(javascript, str, 'repeat_optional'),
   );
 
 });

@@ -1,5 +1,5 @@
 import php from '../../../src/js/parser/php/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/php/escape.js', function() {
 
@@ -15,10 +15,7 @@ describe('parser/php/escape.js', function() {
       '\\v': { label: 'vertical whitespace', ordinal: -1 },
       '\\V': { label: 'not vertical whitespace', ordinal: -1 },
     },
-    str => {
-      const parser = new php.Parser(str);
-      return parser.__consume__terminal();
-    },
+    str => parseAs(php, str, 'terminal'),
   );
 
 });

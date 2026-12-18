@@ -79,9 +79,11 @@ export default class Parser {
     // displayed before the (possibly lengthy) parsing begins.
     await util.tick();
 
-    this.parser.Parser.SyntaxNode.state = this.state;
-
-    this.parsed = this.parser.parse(expression.replace(/\n/g, '\\n'));
+    this.parsed = this.parser.grammar.parse(
+      expression.replace(/\n/g, '\\n'),
+      { types: this.parser.types },
+    );
+    this.parsed.setup(this.state);
     return this;
   }
 

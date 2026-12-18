@@ -1,5 +1,5 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/anchor.js', function() {
 
@@ -13,10 +13,7 @@ describe('parser/javascript/anchor.js', function() {
         label: 'End of line',
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__anchor();
-    },
+    str => parseAs(javascript, str, 'anchor'),
   );
 
 });

@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/root.js', function() {
 
@@ -8,46 +8,43 @@ describe('parser/javascript/root.js', function() {
     'Root',
     {
       'test': {
-        flags: [],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: [],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/': {
-        flags: [],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: [],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/i': {
-        flags: ['Ignore Case'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Ignore Case'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/g': {
-        flags: ['Global'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Global'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/m': {
-        flags: ['Multiline'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Multiline'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/y': {
-        flags: ['Sticky'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Sticky'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/u': {
-        flags: ['Unicode'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Unicode'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/s': {
-        flags: ['Dot All'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Dot All'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
       '/test/mgi': {
-        flags: ['Global', 'Ignore Case', 'Multiline'],
-        regexp: jasmine.objectContaining({ textValue: 'test' }),
+        flagStrs: ['Global', 'Ignore Case', 'Multiline'],
+        regexp: jasmine.objectContaining({ text: 'test' }),
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__root();
-    },
+    str => parseAs(javascript, str, 'root'),
   );
 
   describe('#_render', function() {
@@ -58,7 +55,7 @@ describe('parser/javascript/root.js', function() {
         height: 20,
       });
 
-      this.node = new javascript.Parser('test').__consume__root();
+      this.node = parseAs(javascript, 'test', 'root');
       this.node.container = jasmine.createSpyObj('container', [
         'addClass',
         'text',
@@ -95,7 +92,7 @@ describe('parser/javascript/root.js', function() {
     describe('when there are flags', function() {
 
       beforeEach(function() {
-        this.node.flags = ['example', 'flags'];
+        this.node.flagStrs = ['example', 'flags'];
       });
 
       it('renders a text element', async function() {
@@ -108,7 +105,7 @@ describe('parser/javascript/root.js', function() {
     describe('when there are no flags', function() {
 
       beforeEach(function() {
-        this.node.flags = [];
+        this.node.flagStrs = [];
       });
 
       it('does not render a text element', async function() {
@@ -136,7 +133,7 @@ describe('parser/javascript/root.js', function() {
       describe('when there are flags', function() {
 
         beforeEach(function() {
-          this.node.flags = ['example'];
+          this.node.flagStrs = ['example'];
         });
 
         it('moves the regexp below the flag text', async function() {
@@ -151,7 +148,7 @@ describe('parser/javascript/root.js', function() {
       describe('when there are no flags', function() {
 
         beforeEach(function() {
-          this.node.flags = [];
+          this.node.flagStrs = [];
         });
 
         it('positions the regexp', async function() {

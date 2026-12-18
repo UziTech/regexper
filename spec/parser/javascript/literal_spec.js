@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/literal.js', function() {
 
@@ -9,26 +9,22 @@ describe('parser/javascript/literal.js', function() {
     {
       'x': {
         type: 'literal',
-        literal: 'x',
+        literalLabel: 'x',
         ordinal: 120,
       },
       '\\x': {
         type: 'literal',
-        literal: 'x',
+        literalLabel: 'x',
         ordinal: 120,
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__terminal();
-    },
+    str => parseAs(javascript, str, 'terminal'),
   );
 
   describe('#_render', function() {
 
     beforeEach(function() {
-      const parser = new javascript.Parser('a');
-      this.node = parser.__consume__terminal();
+      this.node = parseAs(javascript, 'a', 'terminal');
       this.node.state = {};
 
       this.svg = Snap(document.createElement('svg'));
@@ -62,13 +58,12 @@ describe('parser/javascript/literal.js', function() {
   describe('#merge', function() {
 
     beforeEach(function() {
-      const parser = new javascript.Parser('a');
-      this.node = parser.__consume__terminal();
+      this.node = parseAs(javascript, 'a', 'terminal');
     });
 
     it('appends to the literal value', function() {
-      this.node.merge({ literal: 'b' });
-      expect(this.node.literal).toEqual('ab');
+      this.node.merge({ literalLabel: 'b' });
+      expect(this.node.literalLabel).toEqual('ab');
     });
 
   });

@@ -1,6 +1,6 @@
 import javascript from '../../../src/js/parser/javascript/grammar.js';
 import Snap from 'snapsvg-cjs';
-import { testEach } from '../../helpers.js';
+import { testEach, parseAs } from '../../helpers.js';
 
 describe('parser/javascript/repeat.js', function() {
 
@@ -176,16 +176,13 @@ describe('parser/javascript/repeat.js', function() {
         hasLoop: true,
       },
     },
-    str => {
-      const parser = new javascript.Parser(str);
-      return parser.__consume__repeat();
-    },
+    str => parseAs(javascript, str, 'repeat'),
   );
 
-  describe('contentPosition property', function() {
+  describe('#getContentPosition', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('*').__consume__repeat();
+      this.node = parseAs(javascript, '*', 'repeat');
     });
 
     const tests = [
@@ -214,17 +211,17 @@ describe('parser/javascript/repeat.js', function() {
       it(`translates to [${t.translate.x}, ${t.translate.y}] when hasLoop is ${t.hasLoop} and hasSkip is ${t.hasSkip}`, function() {
         this.node.hasLoop = t.hasLoop;
         this.node.hasSkip = t.hasSkip;
-        expect(this.node.contentPosition).toEqual(Snap.matrix()
+        expect(this.node.getContentPosition()).toEqual(Snap.matrix()
           .translate(t.translate.x, t.translate.y));
       });
     }
 
   });
 
-  describe('label property', function() {
+  describe('#getLabel', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('*').__consume__repeat();
+      this.node = parseAs(javascript, '*', 'repeat');
     });
 
     const tests = [
@@ -284,16 +281,16 @@ describe('parser/javascript/repeat.js', function() {
       it(`is "${t.label}" when minimum=${t.minimum} and maximum=${t.maximum}`, function() {
         this.node.minimum = t.minimum;
         this.node.maximum = t.maximum;
-        expect(this.node.label).toEqual(t.label);
+        expect(this.node.getLabel()).toEqual(t.label);
       });
     }
 
   });
 
-  describe('tooltip property', function() {
+  describe('#getTooltip', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('*').__consume__repeat();
+      this.node = parseAs(javascript, '*', 'repeat');
     });
 
     const tests = [
@@ -353,7 +350,7 @@ describe('parser/javascript/repeat.js', function() {
       it(`is "${t.tooltip}" when minimum=${t.minimum} and maximum=${t.maximum}`, function() {
         this.node.minimum = t.minimum;
         this.node.maximum = t.maximum;
-        expect(this.node.tooltip).toEqual(t.tooltip);
+        expect(this.node.getTooltip()).toEqual(t.tooltip);
       });
     }
 
@@ -362,7 +359,7 @@ describe('parser/javascript/repeat.js', function() {
   describe('#skipPath', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('*').__consume__repeat();
+      this.node = parseAs(javascript, '*', 'repeat');
 
       this.box = {
         y: 11,
@@ -398,7 +395,7 @@ describe('parser/javascript/repeat.js', function() {
   describe('#loopPath', function() {
 
     beforeEach(function() {
-      this.node = new javascript.Parser('*').__consume__repeat();
+      this.node = parseAs(javascript, '*', 'repeat');
 
       this.box = {
         x: 11,

@@ -1,10 +1,12 @@
 // Posix nodes are used for posix character sets.
 
-export default {
+import { createParserType } from './node.js';
+
+export const PosixType = createParserType({
   type: 'posix',
 
   // Renders the posix into the currently set container.
-  async _render() {
+  async render() {
     const label = await this.renderLabel(this.label);
 
     label.select('rect').attr({
@@ -15,9 +17,9 @@ export default {
   },
 
   setup() {
-    this.label = (this.properties.invert.textValue === '^') ? 'not ' : '';
+    this.label = (this.invert.text === '^') ? 'not ' : '';
 
-    this.label += this.names[this.properties.name.textValue];
+    this.label += this.names[this.name.text];
   },
 
   names: {
@@ -38,4 +40,4 @@ export default {
     word: "word character",
     xdigit: "hexadecimal digit",
   },
-};
+});

@@ -1,10 +1,11 @@
 // Root nodes contain the top-level [Regexp](./regexp.html) node. Any flags
 // and a few decorative elements are rendered by the root node.
 
-import Root from '../root.js';
+import { RootType } from '../root.js';
+import { createParserType } from '../node.js';
 
-export default {
-  ...Root,
+export const PhpRootType = createParserType({
+  ...RootType.config,
   flagLabels: {
     g: 'Global',
     i: 'Ignore Case',
@@ -19,4 +20,4 @@ export default {
     J: 'Duplicate Group Names',
     u: 'UTF-8',
   },
-};
+});

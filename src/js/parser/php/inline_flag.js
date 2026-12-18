@@ -1,10 +1,10 @@
-// Root nodes contain the top-level [Regexp](./regexp.html) node. Any flags
-// and a few decorative elements are rendered by the root node.
+// InlineFlag nodes are for inline flags.
 
-import InlineFlag from '../inline_flag.js';
-import Root from './root.js';
+import { InlineFlagType } from '../inline_flag.js';
+import { PhpRootType } from './root.js';
+import { createParserType } from '../node.js';
 
-export default {
-  ...InlineFlag,
-  flagLabels: Root.flagLabels,
-};
+export const PhpInlineFlagType = createParserType({
+  ...InlineFlagType.config,
+  flagLabels: PhpRootType.flagLabels,
+});

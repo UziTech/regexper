@@ -2,8 +2,9 @@
 // and a few decorative elements are rendered by the root node.
 
 import Snap from 'snapsvg-cjs';
+import { createParserType } from './node.js';
 
-export default {
+export const RootType = createParserType({
   type: 'root',
 
   flagLabels: {
@@ -16,12 +17,12 @@ export default {
   },
 
   // Renders the root into the currently set container.
-  async _render() {
+  async render() {
     let flagText;
 
     // Render a label for any flags that have been set of the expression.
-    if (this.flags.length > 0) {
-      flagText = this.container.text(0, 0, `Flags: ${this.flags.join(', ')}`);
+    if (this.flagStrs.length > 0) {
+      flagText = this.container.text(0, 0, `Flags: ${this.flagStrs.join(', ')}`);
     }
 
     // Render the content of the regular expression.
@@ -47,10 +48,10 @@ export default {
 
   setup() {
     // Convert list of flags into text describing each flag.
-    const flags = [...new Set([...this.properties.flags.textValue])];
+    const flags = [...new Set([...this.flags.text])];
     flags.sort();
-    this.flags = flags.map(f => this.flagLabels[f]);
+    this.flagStrs = flags.map(f => this.flagLabels[f]);
 
-    this.regexp = this.properties.regexp;
+    this.regexp.setup(this.state);
   },
-};
+});
