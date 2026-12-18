@@ -1,5 +1,11 @@
 [
   {
+    "label": "December 18, 2026 Release",
+    "changes": [
+      "Update Canopy to 0.4.1"
+    ]
+  },
+  {
     "label": "July 10, 2020 Release",
     "changes": [
       "Add flavor dropdown"
