@@ -1,5 +1,6 @@
-@import 'base';
-@import 'reset';
+@use 'sass:math';
+@use 'base' as *;
+@use 'reset';
 
 body {
   font-family: sans-serif;
@@ -15,7 +16,7 @@ a {
 
 .inline-icon {
   svg {
-    margin-right: rhythm(1/4);
+    margin-right: rhythm(math.div(1, 4));
     width: 1em;
     height: 1em;
     vertical-align: middle;
@@ -28,7 +29,7 @@ h1 {
 }
 
 ul.inline-list {
-  @include adjust-font-size-to(14px, 2/3);
+  @include adjust-font-size-to(14px, math.div(2, 3));
   &::after {
     clear: both;
     content: "";
@@ -42,7 +43,7 @@ ul.inline-list {
 
     &::after {
       content: '//';
-      padding: 0 rhythm(1/4);
+      padding: 0 rhythm(math.div(1, 4));
     }
 
     &:last-child::after {
@@ -86,8 +87,8 @@ header {
   nav {
     @include adjust-font-size-to(18px, 1);
     display: inline-block;
-    margin-left: rhythm(1/4);
-    padding-left: rhythm(1/4);
+    margin-left: rhythm(math.div(1, 4));
+    padding-left: rhythm(math.div(1, 4));
   }
 
   a {
@@ -105,7 +106,7 @@ header {
 
   .copy {
     background-color: $tan;
-    padding: rhythm(1/2);
+    padding: rhythm(math.div(1, 2));
   }
 
   .changelog {
@@ -117,7 +118,7 @@ header {
       &::before {
         content: '\00BB';
         font-weight: bold;
-        margin-right: rhythm(1/2);
+        margin-right: rhythm(math.div(1, 2));
       }
     }
   }
@@ -180,7 +181,7 @@ header {
       &::before {
         content: '\00BB';
         font-weight: bold;
-        margin-right: rhythm(1/4);
+        margin-right: rhythm(math.div(1, 4));
       }
     }
 
@@ -204,17 +205,17 @@ header {
     figure {
       line-height: 0;
       background: $white;
-      margin: rhythm(1/4);
+      margin: rhythm(math.div(1, 4));
       @include box-shadow;
 
       &.shift-right {
         float: right;
-        margin-left: rhythm(1/2);
+        margin-left: rhythm(math.div(1, 2));
       }
 
       &.shift-left {
         float: left;
-        margin-right: rhythm(1/2);
+        margin-right: rhythm(math.div(1, 2));
       }
 
       .svg {
@@ -226,7 +227,7 @@ header {
         @include adjust-font-size-to($base-font-size);
         background: $green;
         font-weight: bold;
-        padding: 0 rhythm(1/4);
+        padding: 0 rhythm(math.div(1, 4));
       }
     }
   }
@@ -309,7 +310,7 @@ header {
 
 .progress {
   width: 50%;
-  height: rhythm(1/2);
+  height: rhythm(math.div(1, 2));
   border: 1px solid $dark-green;
   overflow: hidden;
   margin: rhythm(1) auto;
@@ -351,7 +352,7 @@ header {
   display: none;
 
   li {
-    margin: rhythm(1/4);
+    margin: rhythm(math.div(1, 4));
   }
 
   body.has-results & {
