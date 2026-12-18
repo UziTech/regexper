@@ -15,6 +15,16 @@ describe('parser/javascript/match_fragment.js', function() {
         proxy: jasmine.objectContaining({ text: '\\b' }),
         canMerge: false,
       },
+      'a{1}': {
+        proxy: jasmine.objectContaining({ text: 'a' }),
+        canMerge: true,
+        repeat: jasmine.objectContaining({
+          minimum: 1,
+          maximum: 1,
+          hasSkip: false,
+          hasLoop: false,
+        }),
+      },
       'a*': {
         content: jasmine.objectContaining({ text: 'a' }),
         repeat: jasmine.objectContaining({ text: '*' }),
@@ -158,6 +168,28 @@ describe('parser/javascript/match_fragment.js', function() {
       it('renders a text element', function() {
         this.node.loopLabel();
         expect(this.node.container.text).toHaveBeenCalledWith(0, 0, ['example label']);
+      });
+
+      describe('when a tooltip is defined', function() {
+
+        beforeEach(function() {
+          this.node.repeat.getTooltip.and.returnValue('example tooltip');
+          this.tooltip = jasmine.createSpyObj('tooltip', ['append']);
+          this.tooltip.append.and.returnValue(this.tooltip);
+          this.tooltipText = 'tooltip text element';
+          this.node.container.el = jasmine.createSpy('el').and.returnValue(this.tooltip);
+          this.node.container.text.and.returnValues(this.text, this.tooltipText);
+          this.text.append = jasmine.createSpy('append');
+        });
+
+        it('appends a title element with the tooltip text to the label', function() {
+          this.node.loopLabel();
+          expect(this.node.container.el).toHaveBeenCalledWith('title');
+          expect(this.node.container.text).toHaveBeenCalledWith(0, 0, 'example tooltip');
+          expect(this.tooltip.append).toHaveBeenCalledWith(this.tooltipText);
+          expect(this.text.append).toHaveBeenCalledWith(this.tooltip);
+        });
+
       });
 
       describe('when there is a skip loop', function() {

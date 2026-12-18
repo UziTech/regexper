@@ -50,6 +50,27 @@ describe('parser/php/inline_flag.js', function() {
     str => parseAs(php, str, 'inline_flag'),
   );
 
+  describe('#getAnchor', function() {
+
+    it('calculates the anchor based on the labelContainer', function() {
+      const node = parseAs(php, '(?i)', 'inline_flag');
+
+      node.labelContainer = jasmine.createSpyObj('labelContainer', ['getBBox']);
+      node.labelContainer.getBBox.and.returnValue({
+        cy: 20,
+      });
+
+      spyOn(node, 'transform').and.returnValue({
+        localMatrix: Snap.matrix().translate(3, 8),
+      });
+
+      expect(node.getAnchor()).toEqual({
+        ay: 28,
+      });
+    });
+
+  });
+
   describe('#_render', function() {
 
     beforeEach(function() {

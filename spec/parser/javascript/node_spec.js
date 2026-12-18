@@ -13,6 +13,45 @@ describe('parser/javascript/node.js', function() {
     });
   });
 
+  describe('createParserType', function() {
+
+    it('exposes the original config and spreads custom properties', function() {
+      const config = {
+        type: 'custom-type',
+        customProp: 'value',
+      };
+      const node = createParserType(config);
+
+      expect(node.config).toBe(config);
+      expect(node.type).toEqual('custom-type');
+      expect(node.customProp).toEqual('value');
+    });
+
+    it('defaults getAnchor to return an empty object', function() {
+      const node = createParserType({ type: 'custom-type' });
+      expect(node.getAnchor()).toEqual({});
+    });
+
+    it('defaults setup to store state without throwing', function() {
+      const node = createParserType({ type: 'custom-type' });
+      const state = new ParserState();
+
+      expect(() => node.setup(state)).not.toThrow();
+      expect(node.state).toBe(state);
+    });
+
+    it('defaults _render to log a message when render is omitted', function() {
+      const node = createParserType({ type: 'custom-type' });
+      spyOn(console, 'log');
+
+      node._render();
+
+      // eslint-disable-next-line no-console
+      expect(console.log).toHaveBeenCalledWith('No render defined for custom-type');
+    });
+
+  });
+
   describe('#getAnchor', function() {
 
     describe('when a proxy node is used', function() {
@@ -205,6 +244,13 @@ describe('parser/javascript/node.js', function() {
 
     it('adds a class to the container element', async function() {
       await this.node.render(this.container);
+      expect(this.container.addClass).toHaveBeenCalledWith('example-type');
+    });
+
+    it('uses the existing container when called with no arguments', async function() {
+      this.node.container = this.container;
+      await this.node.render();
+      expect(this.node.container).toBe(this.container);
       expect(this.container.addClass).toHaveBeenCalledWith('example-type');
     });
 
