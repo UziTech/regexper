@@ -33,7 +33,7 @@
     "docco": "^0.9.2",
     "gulp-util": "^3.0.8",
     "marked": "^18.4.4",
-    "through2": "^5.0.14",
+    "through2": "^5.0.15",
     "underscore": "^1.13.9",
     "vinyl-fs": "^4.0.2"
   },
